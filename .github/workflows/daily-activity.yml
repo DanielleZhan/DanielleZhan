@@ -1,0 +1,26 @@
+name: Daily activity
+
+on:
+  schedule:
+    - cron: '17 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Update daily activity
+        run: |
+          date -u +'%Y-%m-%d' > .daily-activity
+          git add .daily-activity
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git config user.name "DanielleZhan"
+          git config user.email "151506286+DanielleZhan@users.noreply.github.com"
+          git commit -m "Update automated daily activity"
+          git push
